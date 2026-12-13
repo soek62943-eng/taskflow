@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Pro - Smart Task Manager</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+    <div class="app-wrapper">
+        <header class="app-header">
+            <div class="brand">
+                <h1>TaskFlow <span>Pro</span></h1>
+                <p>Plan, prioritize, and track your daily goals</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card total">
+                    <span class="stat-number" th:text="${totalCount}">0</span>
+                    <span class="stat-label">Total Tasks</span>
+                </div>
+                <div class="stat-card pending">
+                    <span class="stat-number" th:text="${pendingCount}">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+                <div class="stat-card completed">
+                    <span class="stat-number" th:text="${completedCount}">0</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="form-card">
+            <form action="/add" method="post" class="task-form">
+                <div class="form-row main-input">
+                    <input type="text" name="title" placeholder="Task title (e.g., Complete Java API project)..." required>
+                </div>
+
+                <div class="form-row">
+                    <input type="text" name="description" placeholder="Optional details or notes...">
+                </div>
+
+                <div class="form-row controls-row">
+                    <div class="field-group">
+                        <label>Category</label>
+                        <select name="category">
+                            <option value="Work">Work</option>
+                            <option value="Study">Study</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Project">Project</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Priority</label>
+                        <select name="priority">
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Due Date</label>
+                        <input type="date" name="dueDate">
+                    </div>
+
+                    <button type="submit" class="btn-add">+ Add Task</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="filter-bar">
+            <a th:href="@{/(filter='all')}" th:classappend="${currentFilter == 'all'} ? 'active' : ''">All</a>
+            <a th:href="@{/(filter='pending')}" th:classappend="${currentFilter == 'pending'} ? 'active' : ''">Pending</a>
+            <a th:href="@{/(filter='completed')}" th:classappend="${currentFilter == 'completed'} ? 'active' : ''">Completed</a>
+        </div>
+
+        <section class="task-section">
+            <div class="empty-state" th:if="${#lists.isEmpty(tasks)}">
+                <p>No tasks found in this view. Add a new task above to get started.</p>
+            </div>
+
+            <ul class="task-list" th:unless="${#lists.isEmpty(tasks)}">
+                <li th:each="task : ${tasks}" class="task-item"
+                    th:classappend="${task.completed} ? 'is-completed' : ''">
+                    <div class="task-content">
+                        <div class="task-badges">
+                            <span class="badge category-badge" th:text="${task.category}">Work</span>
+                            <span class="badge priority-badge"
+                                  th:classappend="'priority-' + ${#strings.toLowerCase(task.priority)}"
+                                  th:text="${task.priority}">High</span>
+                            <span class="due-date" th:if="${!#strings.isEmpty(task.dueDate)}"
+                                  th:text="'Due: ' + ${task.dueDate}">Due: 2026-12-31</span>
+                        </div>
+                        <h3 class="task-title" th:text="${task.title}">Task Title</h3>
+                        <p class="task-desc" th:if="${!#strings.isEmpty(task.description)}"
+                           th:text="${task.description}">Description text</p>
+                    </div>
+
+                    <div class="task-actions">
+                        <form th:action="@{/toggle/{id}(id=${task.id})}" method="post">
+                            <button type="submit" class="btn-action btn-toggle"
+                                    th:text="${task.completed} ? 'Undo' : 'Complete'"></button>
+                        </form>
+                        <form th:action="@{/delete/{id}(id=${task.id})}" method="post">
+                            <button type="submit" class="btn-action btn-delete">Delete</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </div>
+</body>
+</html>

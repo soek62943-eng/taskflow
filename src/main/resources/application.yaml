@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: taskflow
+server:
+  port: 8096
